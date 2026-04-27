@@ -50,6 +50,11 @@
         }
         #gameOver p {
             font-size: 20px;
+            margin-bottom: 10px;
+        }
+        #gameOver .reason {
+            font-size: 14px;
+            color: #aaa;
             margin-bottom: 20px;
         }
         #restartBtn {
@@ -72,11 +77,11 @@
         <canvas id="gameCanvas" width="400" height="600"></canvas>
         <div id="ui">
             <div>分数: <span id="score">0</span></div>
-            <div>生命值: <span id="health">100</span></div>
         </div>
         <div id="gameOver">
             <h2>游戏结束</h2>
             <p>最终得分: <span id="finalScore">0</span></p>
+            <p class="reason" id="gameOverReason"></p>
             <button id="restartBtn">重新开始</button>
         </div>
     </div>
@@ -88,7 +93,10 @@
         const healthElement = document.getElementById('health');
         const gameOverElement = document.getElementById('gameOver');
         const finalScoreElement = document.getElementById('finalScore');
+        const gameOverReasonElement = document.getElementById('gameOverReason');
         const restartBtn = document.getElementById('restartBtn');
+
+        let gameOverReason = '';
 
         let gameRunning = true;
         let score = 0;
@@ -161,7 +169,6 @@
 
         function updateUI() {
             scoreElement.textContent = score;
-            healthElement.textContent = player.health;
         }
 
         function createPlayerBullet() {
@@ -369,22 +376,30 @@
             
             for (let i = enemyBullets.length - 1; i >= 0; i--) {
                 if (checkCollision(enemyBullets[i], player)) {
-                    player.health -= 20;
-                    enemyBullets.splice(i, 1);
-                    
-                    if (player.health <= 0) {
-                        gameOver();
+                    if (player.health > 0) {
+                        player.health -= 20;
+                        enemyBullets.splice(i, 1);
+                        
+                        if (player.health <= 0) {
+                            player.health = 0;
+                            gameOverReason = '生命值耗尽';
+                            gameOver();
+                        }
                     }
                 }
             }
             
             for (let i = enemies.length - 1; i >= 0; i--) {
                 if (checkCollision(enemies[i], player)) {
-                    player.health -= 30;
-                    enemies.splice(i, 1);
-                    
-                    if (player.health <= 0) {
-                        gameOver();
+                    if (player.health > 0) {
+                        player.health -= 30;
+                        enemies.splice(i, 1);
+                        
+                        if (player.health <= 0) {
+                            player.health = 0;
+                            gameOverReason = '生命值耗尽';
+                            gameOver();
+                        }
                     }
                 }
             }
@@ -395,6 +410,7 @@
         function gameOver() {
             gameRunning = false;
             finalScoreElement.textContent = score;
+            gameOverReasonElement.textContent = gameOverReason;
             gameOverElement.style.display = 'block';
         }
 
